@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-11-30">
+
+<title>Getting started</title>
+<style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+</style>
+</head>
+
+<body>
+
+
+<header id="title-block-header">
+<h1 class="title">Getting started</h1>
+
+<p class="date">2026-11-30</p>
+</header>
+
+
+<h1 id="getting-started">Getting started</h1>
+<p><strong>{duckh3}</strong> provides fast, memory-efficient functions for working with the <a href="https://h3geo.org/">H3 hierarchical indexing system</a> in R. It wraps the <a href="https://duckdb.org/community_extensions/extensions/h3">DuckDB H3 community extension</a> and integrates with <strong>{duckspatial}</strong>, <strong>{dplyr}</strong> and <strong>{sf}</strong>, so you can index, aggregate and analyse large datasets with DuckDB while staying in your usual R workflow.</p>
+<p>H3 divides the globe into hexagonal cells at 16 resolutions (0 to 15). Each cell has a unique 64-bit index, and every cell has one parent at a coarser resolution and several children at finer ones. That makes H3 useful for spatial binning, joins and neighbourhood analysis without needing any geometry at all.</p>
+<p>Let’s start by loading the packages we need:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(duckh3)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(duckspatial)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf)</span></code></pre></div>
+</div>
+<h1 id="installation">Installation</h1>
+<p>Install the stable release from CRAN:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages(&quot;pak&quot;)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">&quot;duckh3&quot;</span>)</span></code></pre></div>
+<p>Or the latest GitHub version:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pak</span>(<span class="st">&quot;Cidree/duckh3&quot;</span>)</span></code></pre></div>
+<h1 id="setting-up-a-connection">Setting up a connection</h1>
+<p>Every {duckh3} function runs inside a DuckDB connection with the <code>h3</code> and <code>spatial</code> extensions loaded. If you don’t pass a connection, {duckh3} uses the <strong>default connection</strong>, and creates it the first time it is needed. You can also set it up yourself with <code>ddbh3_default_conn()</code>, for example to limit the number of threads. It installs and loads the extensions (the first time it downloads them), registers the {duckh3} SQL macros, and stores the connection so other functions can find it:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ddbh3_default_conn</span>(<span class="at">threads =</span> <span class="dv">1</span>)</span></code></pre></div>
+</div>
+<p>The default connection is shared with {duckspatial}, so both packages operate on the same database. If you want a separate database (for example, a file on disk), create your own connection with <code>ddbh3_create_conn()</code> and pass it through the <code>conn</code> argument:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>conn <span class="ot">&lt;-</span> <span class="fu">ddbh3_create_conn</span>(<span class="at">threads =</span> <span class="dv">1</span>)</span></code></pre></div>
+</div>
+<div>
+<blockquote>
+<p><strong>Note</strong></p>
+<p>H3 indexes are unsigned 64-bit integers. {duckh3} connections use <code>bigint = &quot;integer64&quot;</code> so these values are never rounded. If you make a connection yourself with <code>duckdb::dbConnect()</code>, set <code>bigint = &quot;integer64&quot;</code> too, or store indexes as strings.</p>
+</blockquote>
+</div>
+<h1 id="naming-conventions">Naming conventions</h1>
+<p>All functions start with <code>ddbh3_</code> (<em>DuckDB H3</em>), and the name says what they take and what they return:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ddbh3_lonlat_to_*()</code></td>
+<td>From longitude/latitude columns</td>
+</tr>
+<tr class="even">
+<td><code>ddbh3_points_to_*()</code></td>
+<td>From spatial point geometries</td>
+</tr>
+<tr class="odd">
+<td><code>ddbh3_polygons_to_*()</code>, <code>ddbh3_lines_to_*()</code></td>
+<td>From polygons or lines (polyfill)</td>
+</tr>
+<tr class="even">
+<td><code>ddbh3_h3_to_*()</code></td>
+<td>From H3 cells to other representations</td>
+</tr>
+<tr class="odd">
+<td><code>ddbh3_vertex_to_*()</code>, <code>ddbh3_edge_to_*()</code></td>
+<td>From H3 vertexes and directed edges</td>
+</tr>
+<tr class="even">
+<td><code>ddbh3_get_*()</code></td>
+<td>Get a property of a cell (resolution, parent, area…)</td>
+</tr>
+<tr class="odd">
+<td><code>ddbh3_is_*()</code></td>
+<td>Check a property of an index (valid, pentagon…)</td>
+</tr>
+</tbody>
+</table>
+<p>The suffix gives the output: <code>*_to_h3()</code> returns an H3 index, <code>*_to_spatial()</code> returns hexagon geometries, and <code>*_to_lon()</code> / <code>*_to_lat()</code> return the coordinates of the cell centre.</p>
+<h1 id="from-coordinates-to-h3-cells">From coordinates to H3 cells</h1>
+<p>H3 does not need spatial data. Any table with longitude and latitude columns is a valid input. {duckh3} ships a small example dataset of 100 points:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>points_tbl <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">system.file</span>(<span class="st">&quot;extdata/example_pts.csv&quot;</span>, <span class="at">package =</span> <span class="st">&quot;duckh3&quot;</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="dv">1</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(points_tbl)</span></code></pre></div>
+</div>
+<p><code>ddbh3_lonlat_to_h3()</code> adds a column with the H3 index of the cell that contains each point. Columns are called <code>lon</code> and <code>lat</code> by default; use the <code>lon</code> and <code>lat</code> arguments if yours have other names.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>points_h3 <span class="ot">&lt;-</span> <span class="fu">ddbh3_lonlat_to_h3</span>(points_tbl, <span class="at">resolution =</span> <span class="dv">5</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>points_h3</span></code></pre></div>
+</div>
+<p>The result is a <strong>lazy table</strong>: the query has been defined in DuckDB, but no data has been brought into R. This lets you chain several operations and have DuckDB optimise them together. Use <code>collect()</code> (or <code>dplyr::pull()</code>, <code>as.data.frame()</code>…) when you need the data in memory:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>points_h3 <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>()</span></code></pre></div>
+</div>
+<p>By default indexes are returned as strings (<code>h3string</code>). You can request the <code>UBIGINT</code> form instead, which is faster and smaller, and convert between both formats at any time:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>points_bigint <span class="ot">&lt;-</span> <span class="fu">ddbh3_lonlat_to_h3</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  points_tbl,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">resolution =</span> <span class="dv">5</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">new_column =</span> <span class="st">&quot;h3bigint&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">h3_format  =</span> <span class="st">&quot;bigint&quot;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>points_bigint <span class="sc">|&gt;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ddbh3_bigint_to_strings</span>(<span class="at">h3 =</span> <span class="st">&quot;h3bigint&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, h3bigint, h3string) <span class="sc">|&gt;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">|&gt;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">h3bigint =</span> <span class="fu">as.character</span>(h3bigint))</span></code></pre></div>
+</div>
+<h1 id="vectorized-mode">Vectorized mode</h1>
+<p>When you pass a plain character vector instead of a table (and leave <code>conn = NULL</code>), {duckh3} works like a regular vectorised R function and returns a vector:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>cells <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;85283473fffffff&quot;</span>, <span class="st">&quot;8928308280fffff&quot;</span>, <span class="st">&quot;not-an-index&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ddbh3_is_h3</span>(cells)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ddbh3_get_resolution</span>(cells[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span></code></pre></div>
+</div>
+<p>This is handy for quick checks. Note that numeric vectors are rejected because doubles cannot store every H3 index exactly; use character strings or <code>bit64::integer64</code> instead.</p>
+<h1 id="output-types">Output types</h1>
+<p>Functions that return geometries, like <code>ddbh3_h3_to_spatial()</code>, return a <code>duckspatial_df</code> by default: a lazy table with a geometry column that {duckspatial} functions understand.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>hex_ddbs <span class="ot">&lt;-</span> <span class="fu">ddbh3_h3_to_spatial</span>(points_h3)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(hex_ddbs)</span></code></pre></div>
+</div>
+<p>Use <code>mode = &quot;sf&quot;</code> to get an <code>sf</code> object directly. You can also change the default for the whole session with <code>duckspatial::ddbs_options(mode = &quot;sf&quot;)</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>hex_sf <span class="ot">&lt;-</span> <span class="fu">ddbh3_h3_to_spatial</span>(points_h3, <span class="at">mode =</span> <span class="st">&quot;sf&quot;</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>hex_sf</span></code></pre></div>
+</div>
+<p>Finally, any function can write its result to a table in a DuckDB connection with the <code>name</code> argument, instead of returning it. Here we store the points in our own connection, then index the table by name:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbWriteTable</span>(conn, <span class="st">&quot;points&quot;</span>, points_tbl)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ddbh3_lonlat_to_h3</span>(</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;points&quot;</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">resolution =</span> <span class="dv">7</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">conn       =</span> conn,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">name       =</span> <span class="st">&quot;points_h3&quot;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbListTables</span>(conn)</span></code></pre></div>
+</div>
+<h1 id="using-duckh3-inside-mutate">Using {duckh3} inside <code>mutate()</code></h1>
+<p>{duckh3} registers DuckDB <strong>macros</strong> with the same names as the R functions. On lazy tables you can call them directly inside <code>dplyr::mutate()</code>, <code>filter()</code> or <code>summarise()</code>, and {dbplyr} sends them to DuckDB as SQL. This makes long pipelines very concise:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>points_lazy <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">copy_to</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  duckspatial<span class="sc">::</span><span class="fu">ddbs_default_conn</span>(),</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  points_tbl,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;points_lazy&quot;</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>points_lazy <span class="sc">|&gt;</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">h3       =</span> <span class="fu">ddbh3_lonlat_to_h3</span>(lon, lat, <span class="dv">6</span>),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">h3parent =</span> <span class="fu">ddbh3_get_parent</span>(h3, <span class="dv">2</span>),</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">area_km2 =</span> <span class="fu">ddbh3_get_area</span>(h3) <span class="sc">/</span> <span class="fl">1e6</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, h3, h3parent, area_km2)</span></code></pre></div>
+</div>
+<div>
+<blockquote>
+<p><strong>Warning</strong></p>
+<p>Macros only exist inside DuckDB, so they work on lazy tables (<code>tbl_duckdb_connection</code>, <code>duckspatial_df</code>), not on regular data frames. For data frames, use the exported R functions.</p>
+</blockquote>
+</div>
+<h1 id="hierarchy">Hierarchy</h1>
+<p>Each H3 cell has one parent at every coarser resolution and many children at every finer resolution. Moving up the hierarchy is a quick way to aggregate data:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>points_h3 <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ddbh3_get_parent</span>(<span class="at">resolution =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(h3parent, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+</div>
+<p>Moving down returns several cells per input. By default the result is unnested (one row per child); use <code>nested = TRUE</code> to keep a list column instead:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>points_h3 <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ddbh3_get_children</span>(<span class="at">resolution =</span> <span class="dv">6</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, h3string, h3children)</span></code></pre></div>
+</div>
+<p><code>ddbh3_compact()</code> does the reverse: it replaces each complete set of children with their parent, which is a compact way to store large areas. <code>ddbh3_uncompact()</code> expands them back to a single resolution.</p>
+<h1 id="neighbours-and-distances">Neighbours and distances</h1>
+<p><code>ddbh3_grid_disk()</code> returns every cell within <code>k</code> steps of a cell (the “k-ring”), one row per neighbour. <code>ddbh3_grid_distance()</code> then gives the number of steps between two cells. Combined with <code>ddbh3_h3_to_spatial()</code>, we can map how far each neighbour is from the origin:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>disk <span class="ot">&lt;-</span> points_h3 <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ddbh3_grid_disk</span>(<span class="at">k =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ddbh3_grid_distance</span>(<span class="at">h3start =</span> <span class="st">&quot;h3string&quot;</span>, <span class="at">h3end =</span> <span class="st">&quot;h3neighbors&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ddbh3_h3_to_spatial</span>(<span class="at">h3 =</span> <span class="st">&quot;h3neighbors&quot;</span>, <span class="at">mode =</span> <span class="st">&quot;sf&quot;</span>)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  disk[<span class="st">&quot;grid_distance&quot;</span>],</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">pal    =</span> <span class="fu">hcl.colors</span>(<span class="dv">4</span>, <span class="st">&quot;Teal&quot;</span>, <span class="at">rev =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">border =</span> <span class="st">&quot;white&quot;</span>,</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">main   =</span> <span class="st">&quot;Grid distance from the origin cell&quot;</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<p>Grid distances can only be computed between cells that are reasonably close; for cells too far apart the result is <code>NA</code>.</p>
+<p>Cell size varies with latitude, so H3 cells of the same resolution do not all have the same area. <code>ddbh3_get_area()</code> measures each cell, and <code>ddbh3_get_hexagon_area_avg()</code> gives the average area at a resolution:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>points_h3 <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ddbh3_get_area</span>(<span class="at">unit =</span> <span class="st">&quot;km^2&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">min_area  =</span> <span class="fu">min</span>(h3area, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_area =</span> <span class="fu">mean</span>(h3area, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_area  =</span> <span class="fu">max</span>(h3area, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ddbh3_get_hexagon_area_avg</span>(<span class="at">resolution =</span> <span class="dv">5</span>, <span class="at">unit =</span> <span class="st">&quot;km^2&quot;</span>)</span></code></pre></div>
+</div>
+<h1 id="from-polygons-to-h3-cells">From polygons to H3 cells</h1>
+<p><code>ddbh3_polygons_to_h3()</code> and <code>ddbh3_polygons_to_spatial()</code> fill polygons with H3 cells (polyfill). They accept <code>sf</code> objects, <code>duckspatial_df</code> objects or tables in a connection. Here we use the North Carolina counties that ship with {sf}:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>nc <span class="ot">&lt;-</span> <span class="fu">st_read</span>(<span class="fu">system.file</span>(<span class="st">&quot;shape/nc.shp&quot;</span>, <span class="at">package =</span> <span class="st">&quot;sf&quot;</span>), <span class="at">quiet =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_transform</span>(<span class="dv">4326</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>nc_subset <span class="ot">&lt;-</span> nc[nc<span class="sc">$</span>NAME <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Wake&quot;</span>, <span class="st">&quot;Durham&quot;</span>, <span class="st">&quot;Orange&quot;</span>, <span class="st">&quot;Chatham&quot;</span>), ]</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>nc_hex <span class="ot">&lt;-</span> <span class="fu">ddbh3_polygons_to_spatial</span>(nc_subset, <span class="at">resolution =</span> <span class="dv">7</span>, <span class="at">mode =</span> <span class="st">&quot;sf&quot;</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">st_geometry</span>(nc_hex), <span class="at">col =</span> <span class="st">&quot;#0A7EA4&quot;</span>, <span class="at">border =</span> <span class="st">&quot;white&quot;</span>, <span class="at">lwd =</span> <span class="fl">0.3</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">st_geometry</span>(nc_subset), <span class="at">border =</span> <span class="st">&quot;#FF6B35&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">add =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+</div>
+<p>The <code>containment</code> argument controls which cells are kept: <code>&quot;overlap&quot;</code> (default) keeps any cell that touches the polygon, while <code>&quot;center&quot;</code> keeps only cells whose centre falls inside it. For lines, use <code>ddbh3_lines_to_h3()</code> and <code>ddbh3_lines_to_spatial()</code>.</p>
+<h1 id="learn-more">Learn more</h1>
+<p>This vignette covered the main building blocks. The <a href="https://cidree.github.io/duckh3/reference/index.html">function reference</a> lists everything else, grouped by topic: vertexes, directed edges, local IJ coordinates, icosahedron faces and more. For spatial operations on the resulting hexagons (joins, areas, interpolation), see <a href="https://cidree.github.io/duckspatial/">{duckspatial}</a>.</p>
+
+
+
+
+
+</body></html>

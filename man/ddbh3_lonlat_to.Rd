@@ -10,9 +10,10 @@ ddbh3_lonlat_to_spatial(
   x,
   lon = "lon",
   lat = "lat",
-  resolution = 8,
+  resolution,
   conn = NULL,
   name = NULL,
+  mode = NULL,
   overwrite = FALSE,
   quiet = FALSE
 )
@@ -21,11 +22,12 @@ ddbh3_lonlat_to_h3(
   x,
   lon = "lon",
   lat = "lat",
-  resolution = 8,
+  resolution,
   new_column = "h3string",
   h3_format = "string",
   conn = NULL,
   name = NULL,
+  mode = NULL,
   overwrite = FALSE,
   quiet = FALSE
 )
@@ -46,15 +48,32 @@ ddbh3_lonlat_to_h3(
 \item{lat}{The name of a column in \code{x} containing the latitude}
 
 \item{resolution}{A number specifying the resolution level of the H3
-string (between 0 and 15)}
+cells (between 0 and 15). For hierarchy functions it is relative to the
+input cells: it must be coarser than (for parents) or finer than (for
+children) the resolution of each cell, otherwise the result is \code{NA} (or empty).}
 
-\item{conn}{A connection object to a DuckDB database. If \code{NULL}, the function
-runs on a temporary DuckDB database.}
+\item{conn}{A connection object to a DuckDB database. Required when \code{x} is a
+table name. If \code{NULL} (the default), the connection of a lazy input
+(\code{tbl_lazy} or \code{duckspatial_df}) is used when there is one; otherwise
+the default connection from \code{\link[=ddbh3_default_conn]{ddbh3_default_conn()}} is used.}
 
-\item{name}{A character string of length one specifying the name of the table,
-or a character string of length two specifying the schema and table
-names. If \code{NULL} (the default), the function returns the result as an
-\code{sf} object}
+\item{name}{A character string of length one specifying the name of the table
+to create in \code{conn}. Use \code{"schema.table"} to create it in a schema
+other than \code{main}. If \code{NULL} (the default), no table is written and the
+result is returned as described in the Value section.}
+
+\item{mode}{Character. Controls the return type. Options:
+\itemize{
+\item \code{"duckspatial"} (default): Lazy spatial data frame backed by dbplyr/DuckDB
+\item \code{"sf"}: Eagerly collected sf object (uses memory)
+}
+Can be set globally via \code{\link[duckspatial]{ddbs_options}(mode = "...")} or
+per-function via this argument. Per-function overrides global setting.
+It only applies when the output has a geometry column, and is ignored
+otherwise.
+In vectorized mode, \verb{*_to_spatial()} and \code{ddbh3_h3_to_points()} return a
+\code{duckspatial_df} (\code{"duckspatial"}) or an \code{sf} (\code{"sf"}) with the indexes
+and their geometry.}
 
 \item{overwrite}{Boolean. whether to overwrite the existing table if it exists. Defaults
 to \code{FALSE}. This argument is ignored when \code{name} is \code{NULL}.}
@@ -62,8 +81,8 @@ to \code{FALSE}. This argument is ignored when \code{name} is \code{NULL}.}
 \item{quiet}{A logical value. If \code{TRUE}, suppresses any informational messages.
 Defaults to \code{FALSE}.}
 
-\item{new_column}{Name of the new column to create on the input data. If NULL,
-the function will return a vector with the result}
+\item{new_column}{Name of the new column to create on the input data. If the
+input already has a column with this name, it is replaced by the result}
 
 \item{h3_format}{Character. The format of the H3 cell index: \code{string} or
 \code{bigint}}
@@ -71,12 +90,23 @@ the function will return a vector with the result}
 \value{
 One of the following, depending on the inputs:
 \describe{
-\item{\code{tbl_lazy}}{If \code{x} is not spatial.}
-\item{\code{duckspatial_df}}{If \code{x} is spatial (e.g. an \code{sf} or \code{duckspatial_df} object).}
+\item{\code{tbl_lazy}}{If the output has no geometry, i.e. \code{x} is not spatial
+and the function adds a column. \code{mode} is ignored in this case.}
+\item{\code{duckspatial_df}}{If the output has geometry (\code{x} is spatial, e.g. an
+\code{sf} or \code{duckspatial_df} object, or the function builds geometries, as
+\verb{*_to_spatial()} and \code{ddbh3_h3_to_points()} do) and \code{mode = "duckspatial"}
+(default).}
+\item{\code{sf}}{If the output has geometry and \code{mode = "sf"}.}
 \item{\code{TRUE} (invisibly)}{If \code{name} is provided, a table is created in the connection
 and \code{TRUE} is returned invisibly.}
-\item{vector}{If \code{x} is a character vector and \code{conn = NULL}, the function operates
-in vectorized mode, returning a vector of the same length as \code{x}.}
+\item{vector}{If \code{x} is a vector of indexes (character, or \code{bit64::integer64})
+and \code{conn = NULL}, the function operates in vectorized mode, returning a
+vector (or a list, for functions returning several cells per index) of the
+same length as \code{x}. Not every function has a vectorized mode. The
+\verb{*_to_spatial()} functions and \code{ddbh3_h3_to_points()} follow \code{mode}
+instead: a \code{duckspatial_df} (\code{mode = "duckspatial"}) or an \code{sf}
+(\code{mode = "sf"}), both with the indexes and their geometry in
+EPSG:4326, one row per element of \code{x}.}
 }
 }
 \description{
@@ -84,7 +114,7 @@ Convert geographic coordinates (longitude and latitude) into H3 cell
 representations at a specified resolution, with different output formats
 }
 \details{
-The three functions differ only in the output format of the H3 cell index:
+The two functions differ only in the output format of the H3 cell index:
 \itemize{
 \item \code{ddbh3_lonlat_to_h3()} returns H3 cell indexes as strings (e.g. \code{"8928308280fffff"})
 or as unsigned 64-bit integers (\code{UBIGINT})
@@ -99,8 +129,7 @@ library(duckh3)
 library(duckspatial)
 library(dplyr)
 
-## Setup the default connection with h3 and spatial extensions
-## This is a mandatory step to use duckh3 functions
+## Optional: set up the default connection (e.g. to limit the threads)
 ddbh3_default_conn(threads = 1)
 
 ## Load example data
@@ -119,9 +148,10 @@ points_strings_5_tbl <- ddbh3_lonlat_to_h3(
   resolution = 5
 )
 
-## Add h3 UBIGINT as a new column (res 8 by default)
+## Add h3 UBIGINT as a new column (res 8)
 points_bigint_8_tbl <- ddbh3_lonlat_to_h3(
   points_tbl,
+  resolution = 8,
   new_column = "h3bigint",
   h3_format  = "bigint"
 )
@@ -140,6 +170,7 @@ ddbh3_lonlat_to_h3(
 ## Create a new table in the connection
 ddbh3_lonlat_to_h3(
   points_tbl,
+  resolution = 8,
   conn = conn,
   name = "points_strings_8"
 )
@@ -162,6 +193,7 @@ points_5_ddbs <- ddbh3_lonlat_to_spatial(
 ## Create a new table in the connection
 ddbh3_lonlat_to_spatial(
   points_tbl,
+  resolution = 8,
   conn = conn,
   name = "points_strings_spatial"
 )

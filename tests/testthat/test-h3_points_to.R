@@ -9,7 +9,7 @@ testthat::skip_if_not_installed("duckdb")
 testthat::skip_if_not_installed("duckspatial")
 
 ## create duckdb connection
-conn_test <- duckh3::ddbh3_create_conn()
+conn_test <- reset_conn_alt()
 
 ## Load example data
 test_data <- read.csv(
@@ -54,7 +54,7 @@ testthat::describe("ddbh3_points_to_spatial() works in different formats", {
   ## FORMAT 3 - TABLE IN DUCKDB
   testthat::it("returns the correct data for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Convert to sf and store
     test_data_sf <- test_data |> duckspatial::ddbs_collect()
     duckspatial::ddbs_write_table(conn_test, test_data_sf, "sf_pts")
@@ -65,6 +65,16 @@ testthat::describe("ddbh3_points_to_spatial() works in different formats", {
     ## Check geometry
     res_col <- dplyr::collect(res)
     expect_in("geom", colnames(res_col))
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    output_ddbs <- ddbh3_points_to_spatial(duckspatial::ddbs_collect(test_data), resolution = 8, mode = "duckspatial")
+    output_sf   <- ddbh3_points_to_spatial(duckspatial::ddbs_collect(test_data), resolution = 8, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_points_to_spatial(test_data, resolution = 8, mode = "sf"), "sf")
   })
 
 })
@@ -125,7 +135,7 @@ testthat::describe("ddbh3_points_to_spatial() arguments work", {
   testthat::it("database arguments work", {
     test_data_sf <- duckspatial::ddbs_collect(test_data)
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_points_to_spatial(
       test_data_sf,
@@ -166,7 +176,7 @@ testthat::describe("ddbh3_points_to_spatial() arguments work", {
 describe("errors", {
 
   ## Prepare sf input and connection
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckspatial::ddbs_write_table(conn_test, dplyr::collect(test_data), "sf_pts")
 
   ## Tests
@@ -271,7 +281,7 @@ testthat::describe("ddbh3_points_to_h3() works in different formats", {
   ## FORMAT 3 - TABLE IN DUCKDB
   testthat::it("returns the correct data for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Store table in connection
     test_data_sf <- duckspatial::ddbs_collect(test_data)
     duckspatial::ddbs_write_table(conn_test, test_data_sf, "sf_pts")
@@ -283,6 +293,16 @@ testthat::describe("ddbh3_points_to_h3() works in different formats", {
     res_col <- dplyr::collect(res)
     expect_in("h3string", colnames(res_col))
     expect_type(res_col$h3string, "character")
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    output_ddbs <- ddbh3_points_to_h3(duckspatial::ddbs_collect(test_data), resolution = 8, mode = "duckspatial")
+    output_sf   <- ddbh3_points_to_h3(duckspatial::ddbs_collect(test_data), resolution = 8, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_points_to_h3(test_data, resolution = 8, mode = "sf"), "sf")
   })
 
 })
@@ -378,7 +398,7 @@ testthat::describe("ddbh3_points_to_h3() arguments work", {
   testthat::it("database arguments work", {
     test_data_sf <- duckspatial::ddbs_collect(test_data)
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_points_to_h3(
       test_data_sf,
@@ -419,7 +439,7 @@ testthat::describe("ddbh3_points_to_h3() arguments work", {
 describe("errors", {
 
   ## Prepare connection
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckspatial::ddbs_write_table(conn_test, dplyr::collect(test_data), "sf_pts")
 
   ## Tests
@@ -492,4 +512,84 @@ describe("errors", {
     ))
   })
 
+})
+
+
+## Column names are quoted as identifiers ----------
+
+testthat::describe("ddbh3_points_to_*() quote the geometry column name", {
+
+  pts_sf <- read.csv(system.file("extdata/example_pts.csv", package = "duckh3")) |>
+    sf::st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
+    sf::st_set_geometry("my geom")
+
+  testthat::it("ddbh3_points_to_h3() works with a geometry column with spaces", {
+    res <- ddbh3_points_to_h3(pts_sf, resolution = 5, new_column = "h3 cell") |> dplyr::collect()
+    expect_in(c("h3 cell", "my geom"), colnames(res))
+    expect_false(anyNA(res[["h3 cell"]]))
+  })
+
+  testthat::it("ddbh3_points_to_spatial() works with a geometry column with spaces", {
+    res <- ddbh3_points_to_spatial(pts_sf, resolution = 5) |> dplyr::collect()
+    expect_in("my geom", colnames(res))
+    expect_equal(nrow(res), nrow(pts_sf))
+  })
+})
+
+
+# 3. Replacing an existing column ----------------------------------------
+
+testthat::describe("ddbh3_points_to_h3() replaces an existing new_column", {
+
+  ## Points that already have an `h3string` column at resolution 10
+  test_data_sf <- test_data |>
+    ddbh3_points_to_h3(resolution = 10) |>
+    dplyr::collect() |>
+    sf::st_as_sf()
+
+  testthat::it("overwrites the column instead of adding <name>_1", {
+    res <- dplyr::collect(ddbh3_points_to_h3(test_data_sf, resolution = 5))
+    expect_false("h3string_1" %in% names(res))
+    expect_all_equal(ddbh3_get_resolution(res$h3string), 5)
+  })
+})
+
+# 4. Overwriting the source table ----------------------------------------
+
+testthat::describe("points functions can overwrite their own source table", {
+
+  test_data_sf <- sf::st_as_sf(dplyr::collect(test_data))
+
+  testthat::it("ddbh3_points_to_h3() keeps the data", {
+    conn_src <- ddbh3_create_conn(threads = 1)
+    duckspatial::ddbs_write_table(conn_src, test_data_sf, "pts_tbl", quiet = TRUE)
+
+    expect_true(ddbh3_points_to_h3(
+      "pts_tbl", resolution = 6,
+      conn = conn_src, name = "pts_tbl", overwrite = TRUE, quiet = TRUE
+    ))
+    expect_equal(
+      as.integer(DBI::dbGetQuery(conn_src, "SELECT COUNT(*) AS n FROM pts_tbl")$n),
+      nrow(test_data_sf)
+    )
+    expect_true("h3string" %in% DBI::dbListFields(conn_src, "pts_tbl"))
+
+    DBI::dbDisconnect(conn_src, shutdown = TRUE)
+  })
+
+  testthat::it("ddbh3_points_to_spatial() keeps the data", {
+    conn_src <- ddbh3_create_conn(threads = 1)
+    duckspatial::ddbs_write_table(conn_src, test_data_sf, "pts_tbl", quiet = TRUE)
+
+    expect_true(ddbh3_points_to_spatial(
+      "pts_tbl", resolution = 6,
+      conn = conn_src, name = "pts_tbl", overwrite = TRUE, quiet = TRUE
+    ))
+    expect_equal(
+      as.integer(DBI::dbGetQuery(conn_src, "SELECT COUNT(*) AS n FROM pts_tbl")$n),
+      nrow(test_data_sf)
+    )
+
+    DBI::dbDisconnect(conn_src, shutdown = TRUE)
+  })
 })

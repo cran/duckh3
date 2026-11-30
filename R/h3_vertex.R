@@ -12,6 +12,7 @@
 #' @template new_column
 #' @template conn_null
 #' @template name
+#' @template mode
 #' @template nested
 #' @template overwrite
 #' @template quiet
@@ -41,8 +42,7 @@
 #' library(duckspatial)
 #' library(dplyr)
 #' 
-#' ## Setup the default connection with h3 and spatial extensions
-#' ## This is a mandatory step to use duckh3 functions
+#' ## Optional: set up the default connection (e.g. to limit the threads)
 #' ddbh3_default_conn(threads = 1)
 #' 
 #' ## Load example data
@@ -58,13 +58,13 @@
 #' ## Add second vertex
 #' vertex_2_tbl <- ddbh3_h3_to_vertex(points_tbl, n = 2)
 #' 
-#' ## Add add vertexes (unnested)
+#' ## Add all vertexes (unnested)
 #' vertexes_tbl <- ddbh3_h3_to_vertexes(points_tbl)
 #' 
-#' ## Add add vertexes (nested)
+#' ## Add all vertexes (nested)
 #' vertexes_nested_tbl <- ddbh3_h3_to_vertexes(points_tbl, nested = TRUE)
 #' 
-#' ## Add some vertexes with with mutate
+#' ## Add some vertexes with mutate
 #' points_tbl |> 
 #'   mutate(
 #'     v1 = ddbh3_h3_to_vertex(h3string, 1),
@@ -109,6 +109,7 @@ ddbh3_h3_to_vertex <- function(
     new_column = "h3vertex",
     conn = NULL,
     name = NULL,
+    mode = NULL,
     overwrite = FALSE,
     quiet = FALSE
 ) {
@@ -121,7 +122,7 @@ ddbh3_h3_to_vertex <- function(
 
 
   # 1. Build parameters string
-  built_fun <- glue::glue("h3_cell_to_vertex({h3}, {n})")
+  built_fun <- glue::glue("h3_cell_to_vertex({duckspatial:::sql_ident(h3)}, {n})")
 
 
   # 2. Pass to template
@@ -129,6 +130,7 @@ ddbh3_h3_to_vertex <- function(
     x = x,
     conn = conn,
     name = name,
+    mode = mode,
     new_column = new_column,
     overwrite = overwrite,
     quiet = quiet,
@@ -148,6 +150,7 @@ ddbh3_vertex_to_lon <- function(
     new_column = "lon_vertex",
     conn = NULL,
     name = NULL,
+    mode = NULL,
     overwrite = FALSE,
     quiet = FALSE
 ) {
@@ -156,18 +159,20 @@ ddbh3_vertex_to_lon <- function(
   duckspatial:::assert_character_scalar(h3vertex, "h3vertex")
 
   # 1. Build parameters string
-  built_fun <- glue::glue("h3_vertex_to_lng({h3vertex})")
+  built_fun <- glue::glue("h3_vertex_to_lng({duckspatial:::sql_ident(h3vertex)})")
 
   # 2. Pass to template
   template_h3_base(
     x = x,
     conn = conn,
     name = name,
+    mode = mode,
     new_column = new_column,
     overwrite = overwrite,
     quiet = quiet,
     fun = built_fun,
-    base_fun = "h3_vertex_to_lng(x)"
+    base_fun = "h3_vertex_to_lng(x)",
+    validate = "h3_is_valid_vertex"
   )
 
 }
@@ -184,6 +189,7 @@ ddbh3_vertex_to_lat <- function(
     new_column = "lat_vertex",
     conn = NULL,
     name = NULL,
+    mode = NULL,
     overwrite = FALSE,
     quiet = FALSE
 ) {
@@ -192,18 +198,20 @@ ddbh3_vertex_to_lat <- function(
   duckspatial:::assert_character_scalar(h3vertex, "h3vertex")
 
   # 1. Build parameters string
-  built_fun <- glue::glue("h3_vertex_to_lat({h3vertex})")
+  built_fun <- glue::glue("h3_vertex_to_lat({duckspatial:::sql_ident(h3vertex)})")
 
   # 2. Pass to template
   template_h3_base(
     x = x,
     conn = conn,
     name = name,
+    mode = mode,
     new_column = new_column,
     overwrite = overwrite,
     quiet = quiet,
     fun = built_fun,
-    base_fun = "h3_vertex_to_lat(x)"
+    base_fun = "h3_vertex_to_lat(x)",
+    validate = "h3_is_valid_vertex"
   ) 
 
 }
@@ -218,9 +226,10 @@ ddbh3_h3_to_vertexes <- function(
     x,
     h3 = "h3string",
     new_column = "h3vertex",
+    nested = FALSE,
     conn = NULL,
     name = NULL,
-    nested = FALSE,
+    mode = NULL,
     overwrite = FALSE,
     quiet = FALSE
 ) {
@@ -231,9 +240,9 @@ ddbh3_h3_to_vertexes <- function(
 
   # 1. Build parameters string
   if (isTRUE(nested)) {
-    built_fun <- glue::glue("h3_cell_to_vertexes({h3})")
+    built_fun <- glue::glue("h3_cell_to_vertexes({duckspatial:::sql_ident(h3)})")
   } else {
-    built_fun <- glue::glue("UNNEST(h3_cell_to_vertexes({h3}))")
+    built_fun <- glue::glue("UNNEST(h3_cell_to_vertexes({duckspatial:::sql_ident(h3)}))")
   }
 
   # 2. Pass to template
@@ -241,6 +250,7 @@ ddbh3_h3_to_vertexes <- function(
     x = x,
     conn = conn,
     name = name,
+    mode = mode,
     new_column = new_column,
     overwrite = overwrite,
     quiet = quiet,
@@ -261,6 +271,7 @@ ddbh3_vertex_to_spatial <- function(
     h3vertex = "h3vertex",
     conn = NULL,
     name = NULL,
+    mode = NULL,
     overwrite = FALSE,
     quiet = FALSE
 ) {
@@ -273,45 +284,33 @@ ddbh3_vertex_to_spatial <- function(
   # 1. Build parameters string
 
   ## 1.1. Check if it's nested
-  is_nested <- check_nested_column(x, h3vertex)
+  is_nested <- check_nested_column(x, h3vertex, conn)
+  h3vertex_q <- duckspatial:::sql_ident(h3vertex)
   if (is_nested) {
-  built_fun <- glue::glue("
-    ST_POINT(
-      h3_vertex_to_lng(UNNEST({h3vertex})),
-      h3_vertex_to_lat(UNNEST({h3vertex}))
-    )  
-  ")
+    ## one MULTIPOINT per row, with all the vertexes of the list
+    built_fun <- glue::glue("
+      ST_Collect(list_transform(
+        {h3vertex_q},
+        lambda v: ST_Point(h3_vertex_to_lng(v), h3_vertex_to_lat(v))
+      ))
+    ")
   } else {
-  built_fun <- glue::glue("
-    ST_POINT(
-      h3_vertex_to_lng({h3vertex}),
-      h3_vertex_to_lat({h3vertex})
-    )  
-  ")
+    built_fun <- glue::glue("
+      ST_Point(h3_vertex_to_lng({h3vertex_q}), h3_vertex_to_lat({h3vertex_q}))
+    ")
   }
 
 
   # 2. Pass to template
-  result <- template_h3_to_spatial(
+  template_h3_to_spatial(
     x = x,
     conn = conn,
     name = name,
+    mode = mode,
     overwrite = overwrite,
     quiet = quiet,
     fun = built_fun
-  )    
-
-
-  # 3. Union in multipoint if it's nested
-  if (is_nested) {
-    result_crs <- result |> 
-      dplyr::mutate(crs_duckspatial = "EPSG:4326")
-    cols <- setdiff(colnames(result_crs), c("crs_duckspatial", "geometry"))
-    duckspatial::ddbs_union_agg(result_crs, cols)
-  } else {
-    result
-  }
+  )
 
 }
-
 

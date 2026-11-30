@@ -8,6 +8,7 @@
 #' @template new_column
 #' @template conn_null
 #' @template name
+#' @template mode
 #' @template overwrite
 #' @template quiet
 #'
@@ -20,8 +21,7 @@
 #' library(duckspatial)
 #' library(dplyr)
 #' 
-#' ## Setup the default connection with h3 and spatial extensions
-#' ## This is a mandatory step to use duckh3 functions
+#' ## Optional: set up the default connection (e.g. to limit the threads)
 #' ddbh3_default_conn(threads = 1)
 #' 
 #' ## Load example data
@@ -48,6 +48,7 @@ ddbh3_get_resolution <- function(
     new_column = "h3resolution",
     conn = NULL,
     name = NULL,
+    mode = NULL,
     overwrite = FALSE,
     quiet = FALSE
 ) {
@@ -55,11 +56,10 @@ ddbh3_get_resolution <- function(
   
   # 0. Handle function-specific errors
   duckspatial:::assert_character_scalar(h3, "h3")
-  duckspatial:::assert_character_scalar(new_column, "new_column")
 
 
   # 1. Build parameters string
-  built_fun <- glue::glue("h3_get_resolution({h3})")
+  built_fun <- glue::glue("h3_get_resolution({duckspatial:::sql_ident(h3)})")
 
 
   # 2. Pass to template
@@ -67,6 +67,7 @@ ddbh3_get_resolution <- function(
     x = x,
     conn = conn,
     name = name,
+    mode = mode,
     new_column = new_column,
     overwrite = overwrite,
     quiet = quiet,

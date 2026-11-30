@@ -86,7 +86,7 @@ testthat::describe("ddbh3_is_pentagon() works in different formats", {
   ## FORMAT 5 - TABLE IN DUCKDB
   testthat::it("returns the correct resolution for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Convert to duckspatial_df
     test_data_sf <- test_data |> 
       dplyr::collect() |> 
@@ -104,7 +104,24 @@ testthat::describe("ddbh3_is_pentagon() works in different formats", {
     expect_in("ispentagon", colnames(res_col))
     expect_type(res_col$ispentagon, "logical")
   })
-  
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Non-spatial input: always lazy, mode is ignored
+    expect_s3_class(ddbh3_is_pentagon(test_data_df, mode = "sf"), "tbl_duckdb_connection")
+    ## Spatial input
+    output_ddbs <- ddbh3_is_pentagon(test_data_sf, mode = "duckspatial")
+    output_sf   <- ddbh3_is_pentagon(test_data_sf, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_is_pentagon(test_data_ddbs, mode = "sf"), "sf")
+  })
+
 })
 
 
@@ -156,7 +173,7 @@ testthat::describe("ddbh3_is_pentagon() arguments work", {
   ## ARGUMENT 3 - DATABASE ARGUMENTS
   testthat::it("database arguments work", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_is_pentagon(
       dplyr::collect(test_data), 
@@ -198,7 +215,7 @@ testthat::describe("ddbh3_is_pentagon() arguments work", {
 describe("errors", {
 
   ## Get h3strings
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckdb::dbWriteTable(conn_test, "test_data_tbl", dplyr::collect(test_data))
     
   ## Tests
@@ -312,7 +329,7 @@ testthat::describe("ddbh3_is_h3() works in different formats", {
   ## FORMAT 5 - TABLE IN DUCKDB
   testthat::it("returns the correct data for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Convert to sf
     test_data_sf <- test_data |>
       dplyr::collect() |>
@@ -329,6 +346,23 @@ testthat::describe("ddbh3_is_h3() works in different formats", {
     res_col <- dplyr::collect(res)
     expect_in("ish3", colnames(res_col))
     expect_type(res_col$ish3, "logical")
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Non-spatial input: always lazy, mode is ignored
+    expect_s3_class(ddbh3_is_h3(test_data_df, mode = "sf"), "tbl_duckdb_connection")
+    ## Spatial input
+    output_ddbs <- ddbh3_is_h3(test_data_sf, mode = "duckspatial")
+    output_sf   <- ddbh3_is_h3(test_data_sf, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_is_h3(test_data_ddbs, mode = "sf"), "sf")
   })
 
 })
@@ -378,7 +412,7 @@ testthat::describe("ddbh3_is_h3() arguments work", {
   ## ARGUMENT 3 - DATABASE ARGUMENTS
   testthat::it("database arguments work", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_is_h3(
       dplyr::collect(test_data),
@@ -419,7 +453,7 @@ testthat::describe("ddbh3_is_h3() arguments work", {
 describe("errors", {
 
   ## Get h3strings
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckdb::dbWriteTable(conn_test, "test_data_tbl", dplyr::collect(test_data))
 
   ## Tests
@@ -528,7 +562,7 @@ testthat::describe("ddbh3_is_res_class_iii() works in different formats", {
   ## FORMAT 5 - TABLE IN DUCKDB
   testthat::it("returns the correct data for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Convert to sf
     test_data_sf <- test_data |>
       dplyr::collect() |>
@@ -545,6 +579,23 @@ testthat::describe("ddbh3_is_res_class_iii() works in different formats", {
     res_col <- dplyr::collect(res)
     expect_in("isclassiii", colnames(res_col))
     expect_type(res_col$isclassiii, "logical")
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Non-spatial input: always lazy, mode is ignored
+    expect_s3_class(ddbh3_is_res_class_iii(test_data_df, mode = "sf"), "tbl_duckdb_connection")
+    ## Spatial input
+    output_ddbs <- ddbh3_is_res_class_iii(test_data_sf, mode = "duckspatial")
+    output_sf   <- ddbh3_is_res_class_iii(test_data_sf, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_is_res_class_iii(test_data_ddbs, mode = "sf"), "sf")
   })
 
 })
@@ -596,7 +647,7 @@ testthat::describe("ddbh3_is_res_class_iii() arguments work", {
   ## ARGUMENT 3 - DATABASE ARGUMENTS
   testthat::it("database arguments work", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_is_res_class_iii(
       dplyr::collect(test_data),
@@ -637,7 +688,7 @@ testthat::describe("ddbh3_is_res_class_iii() arguments work", {
 describe("errors", {
 
   ## Get h3strings
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckdb::dbWriteTable(conn_test, "test_data_tbl", dplyr::collect(test_data))
 
   ## Tests
@@ -753,7 +804,7 @@ testthat::describe("ddbh3_is_vertex() works in different formats", {
   ## FORMAT 5 - TABLE IN DUCKDB
   testthat::it("returns the correct data for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Convert to sf
     test_data_sf <- test_data_vertex |>
       dplyr::collect() |>
@@ -770,6 +821,23 @@ testthat::describe("ddbh3_is_vertex() works in different formats", {
     res_col <- dplyr::collect(res)
     expect_in("isvertex", colnames(res_col))
     expect_type(res_col$isvertex, "logical")
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data_vertex)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Non-spatial input: always lazy, mode is ignored
+    expect_s3_class(ddbh3_is_vertex(test_data_df, mode = "sf"), "tbl_duckdb_connection")
+    ## Spatial input
+    output_ddbs <- ddbh3_is_vertex(test_data_sf, mode = "duckspatial")
+    output_sf   <- ddbh3_is_vertex(test_data_sf, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_is_vertex(test_data_ddbs, mode = "sf"), "sf")
   })
 
 })
@@ -821,7 +889,7 @@ testthat::describe("ddbh3_is_vertex() arguments work", {
   ## ARGUMENT 3 - DATABASE ARGUMENTS
   testthat::it("database arguments work", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_is_vertex(
       dplyr::collect(test_data_vertex),
@@ -864,7 +932,7 @@ describe("errors", {
   test_data_vertex <- ddbh3_h3_to_vertex(test_data)
 
   ## Get h3vertex strings
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckdb::dbWriteTable(conn_test, "test_data_tbl", dplyr::collect(test_data_vertex))
 
   ## Tests
@@ -902,6 +970,269 @@ describe("errors", {
 
   it("requires name to be single character string", {
     expect_error(ddbh3_is_vertex(test_data_vertex, conn = conn_test, name = c('banana', 'banana')))
+  })
+
+})
+
+
+# Vectorized mode without validation -----------------------------------------
+
+testthat::describe("ddbh3_is_h3() and ddbh3_is_vertex() return FALSE for invalid input", {
+
+  testthat::it("does not abort on invalid input", {
+    vertex <- ddbh3_h3_to_vertex("8928308280fffff", n = 0)
+    expect_equal(ddbh3_is_h3(c("8928308280fffff", "zzz")), c(TRUE, FALSE))
+    expect_equal(ddbh3_is_vertex(c(vertex, "zzz")), c(TRUE, FALSE))
+  })
+
+})
+
+
+
+# 5. is_edge() ---------------------------------------------------------
+
+test_data_edge <- ddbh3_h3_to_edges(test_data)
+
+## 5.1. Input data in different formats ----------
+
+testthat::describe("ddbh3_is_edge() works in different formats", {
+
+  testthat::it("returns the correct data for tbl_duckdb_connection", {
+    res <- ddbh3_is_edge(test_data_edge)
+    expect_s3_class(res, "tbl_duckdb_connection")
+    res_col <- dplyr::collect(res)
+    expect_in("isedge", colnames(res_col))
+    expect_type(res_col$isedge, "logical")
+    expect_true(all(res_col$isedge))
+  })
+
+  testthat::it("returns the correct data for data.frame", {
+    res <- ddbh3_is_edge(dplyr::collect(test_data_edge))
+    expect_s3_class(res, "tbl_duckdb_connection")
+    expect_in("isedge", colnames(dplyr::collect(res)))
+  })
+
+  testthat::it("returns the correct data for sf", {
+    test_data_sf <- test_data |>
+      dplyr::collect() |>
+      sf::st_as_sf(coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    res <- ddbh3_h3_to_edges(test_data_sf) |> ddbh3_is_edge()
+    expect_s3_class(res, "duckspatial_df")
+    expect_in("isedge", colnames(dplyr::collect(res)))
+  })
+
+  testthat::it("returns the correct data for table", {
+    conn_test <- reset_conn_alt()
+    DBI::dbWriteTable(conn_test, "edges", dplyr::collect(test_data_edge))
+    res <- ddbh3_is_edge("edges", conn = conn_test)
+    expect_in("isedge", colnames(dplyr::collect(res)))
+  })
+
+  testthat::it("works with UBIGINT edges", {
+    res <- ddbh3_strings_to_bigint(test_data) |>
+      ddbh3_h3_to_edges(h3 = "h3bigint") |>
+      ddbh3_is_edge() |>
+      dplyr::collect()
+    expect_true(all(res$isedge))
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data_edge)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Non-spatial input: always lazy, mode is ignored
+    expect_s3_class(ddbh3_is_edge(test_data_df, mode = "sf"), "tbl_duckdb_connection")
+    ## Spatial input
+    output_ddbs <- ddbh3_is_edge(test_data_sf, mode = "duckspatial")
+    output_sf   <- ddbh3_is_edge(test_data_sf, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_is_edge(test_data_ddbs, mode = "sf"), "sf")
+  })
+
+})
+
+
+## 5.2. Arguments work ------------
+
+testthat::describe("ddbh3_is_edge() arguments work", {
+
+  testthat::it("cells and vertexes are not edges", {
+    res <- ddbh3_is_edge(test_data, h3edge = "h3string") |> dplyr::collect()
+    expect_false(any(res$isedge))
+    expect_false(ddbh3_is_edge(ddbh3_h3_to_vertex("8928308280fffff", n = 0)))
+  })
+
+  testthat::it("new_column argument works", {
+    res <- ddbh3_is_edge(test_data_edge, new_column = "res")
+    expect_true("res" %in% colnames(res))
+  })
+
+  testthat::it("returns FALSE for invalid input in vectorized mode", {
+    expect_equal(ddbh3_is_edge(c("11a1fb46622dffff", "zzz")), c(TRUE, FALSE))
+  })
+
+})
+
+
+## 5.3. Errors on weird inputs -----------
+
+describe("errors", {
+
+  it("requires h3edge argument as character", {
+    expect_error(ddbh3_is_edge(test_data_edge, h3edge = 999))
+  })
+
+  it("requires new_column argument as character", {
+    expect_error(ddbh3_is_edge(test_data_edge, new_column = 999))
+  })
+
+  it("validates x, conn, overwrite and quiet", {
+    expect_error(ddbh3_is_edge(x = 999))
+    expect_error(ddbh3_is_edge(test_data_edge, conn = 999))
+    expect_error(ddbh3_is_edge(test_data_edge, overwrite = 999))
+    expect_error(ddbh3_is_edge(test_data_edge, quiet = 999))
+  })
+
+})
+
+
+
+# 6. is_index() ---------------------------------------------------------
+
+## 6.1. Input data in different formats ----------
+
+testthat::describe("ddbh3_is_index() works in different formats", {
+
+  testthat::it("returns the correct data for tbl_duckdb_connection", {
+    res <- ddbh3_is_index(test_data)
+    expect_s3_class(res, "tbl_duckdb_connection")
+    res_col <- dplyr::collect(res)
+    expect_in("isindex", colnames(res_col))
+    expect_type(res_col$isindex, "logical")
+    expect_true(all(res_col$isindex))
+  })
+
+  testthat::it("returns the correct data for data.frame", {
+    res <- ddbh3_is_index(dplyr::collect(test_data))
+    expect_s3_class(res, "tbl_duckdb_connection")
+    expect_in("isindex", colnames(dplyr::collect(res)))
+  })
+
+  testthat::it("returns the correct data for sf", {
+    test_data_sf <- test_data |>
+      dplyr::collect() |>
+      sf::st_as_sf(coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    res <- ddbh3_is_index(test_data_sf)
+    expect_s3_class(res, "duckspatial_df")
+    expect_in("isindex", colnames(dplyr::collect(res)))
+  })
+
+  testthat::it("returns the correct data for table", {
+    conn_test <- reset_conn_alt()
+    DBI::dbWriteTable(conn_test, "cells", dplyr::collect(test_data))
+    res <- ddbh3_is_index("cells", conn = conn_test)
+    expect_true(all(dplyr::collect(res)$isindex))
+  })
+
+  testthat::it("works with UBIGINT indexes", {
+    res <- ddbh3_strings_to_bigint(test_data) |>
+      ddbh3_is_index(h3 = "h3bigint") |>
+      dplyr::collect()
+    expect_true(all(res$isindex))
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Non-spatial input: always lazy, mode is ignored
+    expect_s3_class(ddbh3_is_index(test_data_df, mode = "sf"), "tbl_duckdb_connection")
+    ## Spatial input
+    output_ddbs <- ddbh3_is_index(test_data_sf, mode = "duckspatial")
+    output_sf   <- ddbh3_is_index(test_data_sf, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_is_index(test_data_ddbs, mode = "sf"), "sf")
+  })
+
+})
+
+
+## 6.2. Arguments work ------------
+
+testthat::describe("ddbh3_is_index() arguments work", {
+
+  testthat::it("cells, edges and vertexes are valid indexes", {
+    res <- ddbh3_h3_to_edges(test_data) |>
+      ddbh3_is_index(h3 = "h3edge") |>
+      dplyr::collect()
+    expect_true(all(res$isindex))
+    vertex <- ddbh3_h3_to_vertex("8928308280fffff", n = 0)
+    expect_equal(
+      ddbh3_is_index(c("8928308280fffff", "11a1fb46622dffff", vertex)),
+      c(TRUE, TRUE, TRUE)
+    )
+  })
+
+  testthat::it("returns FALSE for invalid input", {
+    expect_equal(ddbh3_is_index(c("8928308280fffff", "zzz")), c(TRUE, FALSE))
+    res <- data.frame(h3string = c("8928308280fffff", "zzz", NA)) |>
+      ddbh3_is_index() |>
+      dplyr::collect()
+    expect_equal(res$isindex, c(TRUE, FALSE, NA))
+  })
+
+  testthat::it("new_column argument works", {
+    res <- ddbh3_is_index(test_data, new_column = "res")
+    expect_true("res" %in% colnames(res))
+  })
+
+  testthat::it("works inside mutate", {
+    res <- test_data |>
+      dplyr::mutate(valid = ddbh3_is_index(h3string)) |>
+      dplyr::collect()
+    expect_true(all(res$valid))
+  })
+
+})
+
+
+## 6.3. Errors on weird inputs -----------
+
+describe("errors", {
+
+  it("requires h3 argument as character", {
+    expect_error(ddbh3_is_index(test_data, h3 = 999))
+  })
+
+  it("requires new_column argument as character", {
+    expect_error(ddbh3_is_index(test_data, new_column = 999))
+  })
+
+  it("validates x, conn, overwrite and quiet", {
+    expect_error(ddbh3_is_index(x = 999))
+    expect_error(ddbh3_is_index(test_data, conn = 999))
+    expect_error(ddbh3_is_index(test_data, overwrite = 999))
+    expect_error(ddbh3_is_index(test_data, quiet = 999))
+  })
+
+})
+
+
+# Regressions (review, Nov 2026) ------------------------------------------------
+
+testthat::describe("ddbh3_is_*() with NA input", {
+
+  testthat::it("does not warn about invalid elements", {
+    expect_no_warning(res <- ddbh3_is_h3(c("8a1fb46622dffff", NA)))
+    expect_equal(res, c(TRUE, NA))
   })
 
 })

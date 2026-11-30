@@ -11,22 +11,24 @@
 ddbh3_polygons_to_spatial(
   x,
   resolution,
+  containment = "overlap",
   conn = NULL,
   name = NULL,
+  mode = NULL,
   overwrite = FALSE,
-  quiet = FALSE,
-  containment = "overlap"
+  quiet = FALSE
 )
 
 ddbh3_lines_to_spatial(
   x,
   resolution,
+  containment = "overlap",
+  buffer_scale = 1,
   conn = NULL,
   name = NULL,
+  mode = NULL,
   overwrite = FALSE,
-  quiet = FALSE,
-  containment = "overlap",
-  buffer_scale = 1
+  quiet = FALSE
 )
 
 ddbh3_polygons_to_h3(
@@ -37,6 +39,7 @@ ddbh3_polygons_to_h3(
   containment = "overlap",
   conn = NULL,
   name = NULL,
+  mode = NULL,
   overwrite = FALSE,
   quiet = FALSE
 )
@@ -50,6 +53,7 @@ ddbh3_lines_to_h3(
   buffer_scale = 1,
   conn = NULL,
   name = NULL,
+  mode = NULL,
   overwrite = FALSE,
   quiet = FALSE
 )
@@ -66,25 +70,42 @@ ddbh3_lines_to_h3(
 }}
 
 \item{resolution}{A number specifying the resolution level of the H3
-string (between 0 and 15)}
+cells (between 0 and 15). For hierarchy functions it is relative to the
+input cells: it must be coarser than (for parents) or finer than (for
+children) the resolution of each cell, otherwise the result is \code{NA} (or empty).}
 
-\item{conn}{A connection object to a DuckDB database. If \code{NULL}, the function
-runs on a temporary DuckDB database.}
+\item{containment}{Character. Polyfill containment mode: \code{"overlap"}
+(default), \code{"full"}, \code{"center"}, or \code{"overlap_bbox"}. See the DuckDB H3
+extension documentation for details on each mode.}
 
-\item{name}{A character string of length one specifying the name of the table,
-or a character string of length two specifying the schema and table
-names. If \code{NULL} (the default), the function returns the result as an
-\code{sf} object}
+\item{conn}{A connection object to a DuckDB database. Required when \code{x} is a
+table name. If \code{NULL} (the default), the connection of a lazy input
+(\code{tbl_lazy} or \code{duckspatial_df}) is used when there is one; otherwise
+the default connection from \code{\link[=ddbh3_default_conn]{ddbh3_default_conn()}} is used.}
+
+\item{name}{A character string of length one specifying the name of the table
+to create in \code{conn}. Use \code{"schema.table"} to create it in a schema
+other than \code{main}. If \code{NULL} (the default), no table is written and the
+result is returned as described in the Value section.}
+
+\item{mode}{Character. Controls the return type. Options:
+\itemize{
+\item \code{"duckspatial"} (default): Lazy spatial data frame backed by dbplyr/DuckDB
+\item \code{"sf"}: Eagerly collected sf object (uses memory)
+}
+Can be set globally via \code{\link[duckspatial]{ddbs_options}(mode = "...")} or
+per-function via this argument. Per-function overrides global setting.
+It only applies when the output has a geometry column, and is ignored
+otherwise.
+In vectorized mode, \verb{*_to_spatial()} and \code{ddbh3_h3_to_points()} return a
+\code{duckspatial_df} (\code{"duckspatial"}) or an \code{sf} (\code{"sf"}) with the indexes
+and their geometry.}
 
 \item{overwrite}{Boolean. whether to overwrite the existing table if it exists. Defaults
 to \code{FALSE}. This argument is ignored when \code{name} is \code{NULL}.}
 
 \item{quiet}{A logical value. If \code{TRUE}, suppresses any informational messages.
 Defaults to \code{FALSE}.}
-
-\item{containment}{Character. Polyfill containment mode: \code{"overlap"}
-(default), \code{"full"}, \code{"center"}, or \code{"overlap_bbox"}. See the DuckDB H3
-extension documentation for details on each mode.}
 
 \item{buffer_scale}{Numeric. Line-buffer size as a multiple of one cell
 footprint (default \code{1}). Only used in \code{ddbh3_lines_to_h3()} and
@@ -93,8 +114,8 @@ native polyfill: candidate cells are found by buffering the line, and the
 result is trimmed back to the exact intersecting set. Larger values are
 safer (slower) but never change correctness.}
 
-\item{new_column}{Name of the new column to create on the input data. If NULL,
-the function will return a vector with the result}
+\item{new_column}{Name of the new column to create on the input data. If the
+input already has a column with this name, it is replaced by the result}
 
 \item{h3_format}{Character. Output format for the H3 cell indexes stored
 in \code{new_column}. Either \code{"string"} (default) or \code{"bigint"}. Only used in
@@ -103,12 +124,23 @@ in \code{new_column}. Either \code{"string"} (default) or \code{"bigint"}. Only 
 \value{
 One of the following, depending on the inputs:
 \describe{
-\item{\code{tbl_lazy}}{If \code{x} is not spatial.}
-\item{\code{duckspatial_df}}{If \code{x} is spatial (e.g. an \code{sf} or \code{duckspatial_df} object).}
+\item{\code{tbl_lazy}}{If the output has no geometry, i.e. \code{x} is not spatial
+and the function adds a column. \code{mode} is ignored in this case.}
+\item{\code{duckspatial_df}}{If the output has geometry (\code{x} is spatial, e.g. an
+\code{sf} or \code{duckspatial_df} object, or the function builds geometries, as
+\verb{*_to_spatial()} and \code{ddbh3_h3_to_points()} do) and \code{mode = "duckspatial"}
+(default).}
+\item{\code{sf}}{If the output has geometry and \code{mode = "sf"}.}
 \item{\code{TRUE} (invisibly)}{If \code{name} is provided, a table is created in the connection
 and \code{TRUE} is returned invisibly.}
-\item{vector}{If \code{x} is a character vector and \code{conn = NULL}, the function operates
-in vectorized mode, returning a vector of the same length as \code{x}.}
+\item{vector}{If \code{x} is a vector of indexes (character, or \code{bit64::integer64})
+and \code{conn = NULL}, the function operates in vectorized mode, returning a
+vector (or a list, for functions returning several cells per index) of the
+same length as \code{x}. Not every function has a vectorized mode. The
+\verb{*_to_spatial()} functions and \code{ddbh3_h3_to_points()} follow \code{mode}
+instead: a \code{duckspatial_df} (\code{mode = "duckspatial"}) or an \code{sf}
+(\code{mode = "sf"}), both with the indexes and their geometry in
+EPSG:4326, one row per element of \code{x}.}
 }
 }
 \description{
@@ -124,7 +156,9 @@ The four functions differ in the input geometry family and output format:
 the H3 cells intersecting each feature, as strings or \code{UBIGINT}
 \item \code{ddbh3_polygons_to_spatial()} / \code{ddbh3_lines_to_spatial()} return one row
 per (feature, intersecting cell), with the geometry replaced by the H3
-cell hexagon boundary
+cell hexagon boundary. Features without any cell (e.g. a polygon smaller
+than a cell with \code{containment = "center"}, or an empty geometry) are
+dropped, while \verb{*_to_h3()} keeps them with \code{NULL} in \code{new_column}
 }
 
 Polygons are polyfilled directly with DuckDB's experimental polygon
@@ -133,7 +167,9 @@ cells are included. Lines have no native polyfill: a buffer is built
 around the line (sized from one cell's footprint in degrees, so it stays
 latitude-correct), the buffer is polyfilled, and the candidate cells are
 trimmed back to the exact intersecting set with \code{ST_Intersects} against
-the original line.
+the original line. For lines, \code{containment} is therefore applied to the
+buffer, not to the line itself: \code{"full"} or \code{"center"} only keep cells
+fully inside, or centred in, the buffer, and still intersecting the line.
 }
 \examples{
 \donttest{
@@ -142,7 +178,7 @@ library(duckh3)
 library(duckspatial)
 library(sf)
 
-## Setup the default connection with h3 and spatial extensions
+## Optional: set up the default connection (e.g. to limit the threads)
 ddbh3_default_conn(threads = 1)
 
 ## Build a small polygon and a small line in EPSG:4326

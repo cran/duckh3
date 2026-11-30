@@ -3,10 +3,11 @@
 \name{ddbh3_is}
 \alias{ddbh3_is}
 \alias{ddbh3_is_pentagon}
-\alias{ddbh3_is_valid}
-\alias{ddbh3_is_res_class_iii}
 \alias{ddbh3_is_h3}
+\alias{ddbh3_is_res_class_iii}
 \alias{ddbh3_is_vertex}
+\alias{ddbh3_is_edge}
+\alias{ddbh3_is_index}
 \title{Check properties of H3 cell indexes}
 \usage{
 ddbh3_is_pentagon(
@@ -15,6 +16,7 @@ ddbh3_is_pentagon(
   new_column = "ispentagon",
   conn = NULL,
   name = NULL,
+  mode = NULL,
   overwrite = FALSE,
   quiet = FALSE
 )
@@ -25,6 +27,7 @@ ddbh3_is_h3(
   new_column = "ish3",
   conn = NULL,
   name = NULL,
+  mode = NULL,
   overwrite = FALSE,
   quiet = FALSE
 )
@@ -35,6 +38,7 @@ ddbh3_is_res_class_iii(
   new_column = "isclassiii",
   conn = NULL,
   name = NULL,
+  mode = NULL,
   overwrite = FALSE,
   quiet = FALSE
 )
@@ -45,6 +49,29 @@ ddbh3_is_vertex(
   new_column = "isvertex",
   conn = NULL,
   name = NULL,
+  mode = NULL,
+  overwrite = FALSE,
+  quiet = FALSE
+)
+
+ddbh3_is_edge(
+  x,
+  h3edge = "h3edge",
+  new_column = "isedge",
+  conn = NULL,
+  name = NULL,
+  mode = NULL,
+  overwrite = FALSE,
+  quiet = FALSE
+)
+
+ddbh3_is_index(
+  x,
+  h3 = "h3string",
+  new_column = "isindex",
+  conn = NULL,
+  name = NULL,
+  mode = NULL,
   overwrite = FALSE,
   quiet = FALSE
 )
@@ -63,16 +90,31 @@ ddbh3_is_vertex(
 \item{h3}{The name of a column in \code{x} containing the H3 strings or
 H3 unsigned 64-bit integers (\code{UBIGINT})}
 
-\item{new_column}{Name of the new column to create on the input data. If NULL,
-the function will return a vector with the result}
+\item{new_column}{Name of the new column to create on the input data. If the
+input already has a column with this name, it is replaced by the result}
 
-\item{conn}{A connection object to a DuckDB database. If \code{NULL}, the function
-runs on a temporary DuckDB database.}
+\item{conn}{A connection object to a DuckDB database. Required when \code{x} is a
+table name. If \code{NULL} (the default), the connection of a lazy input
+(\code{tbl_lazy} or \code{duckspatial_df}) is used when there is one; otherwise
+the default connection from \code{\link[=ddbh3_default_conn]{ddbh3_default_conn()}} is used.}
 
-\item{name}{A character string of length one specifying the name of the table,
-or a character string of length two specifying the schema and table
-names. If \code{NULL} (the default), the function returns the result as an
-\code{sf} object}
+\item{name}{A character string of length one specifying the name of the table
+to create in \code{conn}. Use \code{"schema.table"} to create it in a schema
+other than \code{main}. If \code{NULL} (the default), no table is written and the
+result is returned as described in the Value section.}
+
+\item{mode}{Character. Controls the return type. Options:
+\itemize{
+\item \code{"duckspatial"} (default): Lazy spatial data frame backed by dbplyr/DuckDB
+\item \code{"sf"}: Eagerly collected sf object (uses memory)
+}
+Can be set globally via \code{\link[duckspatial]{ddbs_options}(mode = "...")} or
+per-function via this argument. Per-function overrides global setting.
+It only applies when the output has a geometry column, and is ignored
+otherwise.
+In vectorized mode, \verb{*_to_spatial()} and \code{ddbh3_h3_to_points()} return a
+\code{duckspatial_df} (\code{"duckspatial"}) or an \code{sf} (\code{"sf"}) with the indexes
+and their geometry.}
 
 \item{overwrite}{Boolean. whether to overwrite the existing table if it exists. Defaults
 to \code{FALSE}. This argument is ignored when \code{name} is \code{NULL}.}
@@ -82,16 +124,30 @@ Defaults to \code{FALSE}.}
 
 \item{h3vertex}{Name of the column containing H3 vertex strings. Defaults
 to \code{"h3vertex"}}
+
+\item{h3edge}{Name of the column containing H3 directed edge indexes, as
+strings or unsigned 64-bit integers (\code{UBIGINT}). Defaults to \code{"h3edge"}}
 }
 \value{
 One of the following, depending on the inputs:
 \describe{
-\item{\code{tbl_lazy}}{If \code{x} is not spatial.}
-\item{\code{duckspatial_df}}{If \code{x} is spatial (e.g. an \code{sf} or \code{duckspatial_df} object).}
+\item{\code{tbl_lazy}}{If the output has no geometry, i.e. \code{x} is not spatial
+and the function adds a column. \code{mode} is ignored in this case.}
+\item{\code{duckspatial_df}}{If the output has geometry (\code{x} is spatial, e.g. an
+\code{sf} or \code{duckspatial_df} object, or the function builds geometries, as
+\verb{*_to_spatial()} and \code{ddbh3_h3_to_points()} do) and \code{mode = "duckspatial"}
+(default).}
+\item{\code{sf}}{If the output has geometry and \code{mode = "sf"}.}
 \item{\code{TRUE} (invisibly)}{If \code{name} is provided, a table is created in the connection
 and \code{TRUE} is returned invisibly.}
-\item{vector}{If \code{x} is a character vector and \code{conn = NULL}, the function operates
-in vectorized mode, returning a vector of the same length as \code{x}.}
+\item{vector}{If \code{x} is a vector of indexes (character, or \code{bit64::integer64})
+and \code{conn = NULL}, the function operates in vectorized mode, returning a
+vector (or a list, for functions returning several cells per index) of the
+same length as \code{x}. Not every function has a vectorized mode. The
+\verb{*_to_spatial()} functions and \code{ddbh3_h3_to_points()} follow \code{mode}
+instead: a \code{duckspatial_df} (\code{mode = "duckspatial"}) or an \code{sf}
+(\code{mode = "sf"}), both with the indexes and their geometry in
+EPSG:4326, one row per element of \code{x}.}
 }
 }
 \description{
@@ -108,6 +164,9 @@ pentagonal cells that exist at each H3 resolution
 \item \code{ddbh3_is_res_class_iii()}: returns \code{TRUE} if the H3 cell belongs to a
 Class III resolution (odd resolutions: 1, 3, 5, 7, 9, 11, 13, 15)
 \item \code{ddbh3_is_vertex()}: returns \code{TRUE} if the index is a valid H3 vertex
+\item \code{ddbh3_is_edge()}: returns \code{TRUE} if the index is a valid H3 directed edge
+\item \code{ddbh3_is_index()}: returns \code{TRUE} if the index is any valid H3 index
+(cell, directed edge or vertex)
 }
 }
 \examples{
@@ -115,8 +174,7 @@ Class III resolution (odd resolutions: 1, 3, 5, 7, 9, 11, 13, 15)
 library(duckh3)
 library(dplyr)
 
-## Setup the default connection with h3 and spatial extensions
-## This is a mandatory step to use duckh3 functions
+## Optional: set up the default connection (e.g. to limit the threads)
 ddbh3_default_conn(threads = 1)
 
 ## Load example data
@@ -160,7 +218,7 @@ ddbh3_lonlat_to_h3(points_tbl, resolution = 7) |>
 vertex_tbl <- ddbh3_h3_to_vertex(points_tbl, n = 1)
 
 ## Check if indexes are valid vertexes
-ddbh3_is_vertex(vertex_tbl, h3 = "h3vertex")
+ddbh3_is_vertex(vertex_tbl)
 
 ## Check in mutate (mix of h3 cells and vertexes)
 vertex_tbl |>
@@ -168,4 +226,27 @@ vertex_tbl |>
     cell_valid  = ddbh3_is_h3(h3string),
     vertex_valid = ddbh3_is_vertex(h3vertex)
   )
+
+## IS EDGE -----------------
+
+## Get directed edges first
+edges_tbl <- ddbh3_h3_to_edges(points_tbl)
+
+## Check if indexes are valid directed edges
+ddbh3_is_edge(edges_tbl)
+
+## Check in mutate
+edges_tbl |>
+  mutate(edge_valid = ddbh3_is_edge(h3edge))
+
+## IS INDEX ----------------
+
+## Cells and edges are both valid indexes
+edges_tbl |>
+  ddbh3_is_index(new_column = "cell_index") |>
+  ddbh3_is_index(h3 = "h3edge", new_column = "edge_index")
+
+## Check in mutate
+edges_tbl |>
+  mutate(valid = ddbh3_is_index(h3edge))
 }

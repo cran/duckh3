@@ -12,11 +12,12 @@
 #' `bigint`
 #' @template conn_null
 #' @template name
+#' @template mode
 #' @template overwrite
 #' @template quiet
 #' 
 #' @details
-#' The three functions differ only in the output format of the H3 cell index:
+#' The two functions differ only in the output format of the H3 cell index:
 #' * `ddbh3_lonlat_to_h3()` returns H3 cell indexes as strings (e.g. `"8928308280fffff"`) 
 #' or as unsigned 64-bit integers (`UBIGINT`)
 #' * `ddbh3_lonlat_to_spatial()` returns H3 cells as spatial hexagon polygons
@@ -37,8 +38,7 @@
 #' library(duckspatial)
 #' library(dplyr)
 #' 
-#' ## Setup the default connection with h3 and spatial extensions
-#' ## This is a mandatory step to use duckh3 functions
+#' ## Optional: set up the default connection (e.g. to limit the threads)
 #' ddbh3_default_conn(threads = 1)
 #' 
 #' ## Load example data
@@ -57,9 +57,10 @@
 #'   resolution = 5
 #' )
 #' 
-#' ## Add h3 UBIGINT as a new column (res 8 by default)
+#' ## Add h3 UBIGINT as a new column (res 8)
 #' points_bigint_8_tbl <- ddbh3_lonlat_to_h3(
 #'   points_tbl,
+#'   resolution = 8,
 #'   new_column = "h3bigint",
 #'   h3_format  = "bigint"
 #' )
@@ -78,6 +79,7 @@
 #' ## Create a new table in the connection
 #' ddbh3_lonlat_to_h3(
 #'   points_tbl,
+#'   resolution = 8,
 #'   conn = conn,
 #'   name = "points_strings_8"
 #' )
@@ -100,6 +102,7 @@
 #' ## Create a new table in the connection
 #' ddbh3_lonlat_to_spatial(
 #'   points_tbl,
+#'   resolution = 8,
 #'   conn = conn,
 #'   name = "points_strings_spatial"
 #' )
@@ -122,9 +125,10 @@ ddbh3_lonlat_to_spatial <- function(
     x,
     lon = "lon",
     lat = "lat",
-    resolution = 8,
+    resolution,
     conn = NULL,
     name = NULL,
+    mode = NULL,
     overwrite = FALSE,
     quiet = FALSE
 ) {
@@ -133,14 +137,13 @@ ddbh3_lonlat_to_spatial <- function(
   # 0. Handle function-specific errors
   duckspatial:::assert_character_scalar(lon, "lon")
   duckspatial:::assert_character_scalar(lat, "lat")
-  duckspatial:::assert_integer_scalar(resolution, "resolution")
-  duckspatial:::assert_numeric_interval(resolution, 0, 15, "resolution")
+  assert_resolution(resolution)
 
   # 1. Build parameters string
   built_fun <- glue::glue("
     ST_GeomFromWKB(
       h3_cell_to_boundary_wkb(
-        h3_latlng_to_cell_string({lat}, {lon}, {resolution})
+        h3_latlng_to_cell({duckspatial:::sql_ident(lat)}, {duckspatial:::sql_ident(lon)}, {resolution})
       )
     )"
   )
@@ -150,6 +153,7 @@ ddbh3_lonlat_to_spatial <- function(
     x = x,
     conn = conn,
     name = name,
+    mode = mode,
     overwrite = overwrite,
     quiet = quiet,
     fun = built_fun
@@ -166,11 +170,12 @@ ddbh3_lonlat_to_h3 <- function(
     x,
     lon = "lon",
     lat = "lat",
-    resolution = 8,
+    resolution,
     new_column = "h3string",
     h3_format = "string",
     conn = NULL,
     name = NULL,
+    mode = NULL,
     overwrite = FALSE,
     quiet = FALSE
 ) {
@@ -179,15 +184,14 @@ ddbh3_lonlat_to_h3 <- function(
   # 0. Handle function-specific errors
   duckspatial:::assert_character_scalar(lon, "lon")
   duckspatial:::assert_character_scalar(lat, "lat")
-  duckspatial:::assert_integer_scalar(resolution, "resolution")
-  duckspatial:::assert_numeric_interval(resolution, 0, 15, "resolution")
+  assert_resolution(resolution)
+  assert_h3_format(h3_format)
 
   # 1. Build parameters string
   built_fun <- switch(
     h3_format,
-    "string" = glue::glue("h3_latlng_to_cell_string({lat}, {lon}, {resolution})"),
-    "bigint" = glue::glue("h3_latlng_to_cell({lat}, {lon}, {resolution})"),
-    cli::cli_abort("The {.arg h3_format} is not valid. Valid options: {.val {c('string', 'bigint')}}")
+    "string" = glue::glue("h3_latlng_to_cell_string({duckspatial:::sql_ident(lat)}, {duckspatial:::sql_ident(lon)}, {resolution})"),
+    "bigint" = glue::glue("h3_latlng_to_cell({duckspatial:::sql_ident(lat)}, {duckspatial:::sql_ident(lon)}, {resolution})")
   )
 
   # 2. Pass to template
@@ -195,6 +199,7 @@ ddbh3_lonlat_to_h3 <- function(
     x = x,
     conn = conn,
     name = name,
+    mode = mode,
     new_column = new_column,
     overwrite = overwrite,
     quiet = quiet,

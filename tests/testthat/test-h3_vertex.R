@@ -87,7 +87,7 @@ testthat::describe("ddbh3_h3_to_vertex() works in different formats", {
   ## FORMAT 5 - TABLE IN DUCKDB
   testthat::it("returns the correct data for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Convert to sf
     test_data_sf <- test_data |>
       dplyr::collect() |>
@@ -104,6 +104,23 @@ testthat::describe("ddbh3_h3_to_vertex() works in different formats", {
     res_col <- dplyr::collect(res)
     expect_in("h3vertex", colnames(res_col))
     expect_type(res_col$h3vertex, "character")
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Non-spatial input: always lazy, mode is ignored
+    expect_s3_class(ddbh3_h3_to_vertex(test_data_df, mode = "sf"), "tbl_duckdb_connection")
+    ## Spatial input
+    output_ddbs <- ddbh3_h3_to_vertex(test_data_sf, mode = "duckspatial")
+    output_sf   <- ddbh3_h3_to_vertex(test_data_sf, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_h3_to_vertex(test_data_ddbs, mode = "sf"), "sf")
   })
 
 })
@@ -164,7 +181,7 @@ testthat::describe("ddbh3_h3_to_vertex() arguments work", {
   ## ARGUMENT 4 - DATABASE ARGUMENTS
   testthat::it("database arguments work", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_h3_to_vertex(
       dplyr::collect(test_data),
@@ -205,7 +222,7 @@ testthat::describe("ddbh3_h3_to_vertex() arguments work", {
 describe("errors", {
 
   ## Get h3strings
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckdb::dbWriteTable(conn_test, "test_data_tbl", dplyr::collect(test_data))
 
   ## Tests
@@ -332,7 +349,7 @@ testthat::describe("ddbh3_vertex_to_lon() works in different formats", {
   ## FORMAT 5 - TABLE IN DUCKDB
   testthat::it("returns the correct data for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Convert to sf
     test_data_sf <- test_data_vertex |>
       dplyr::collect() |>
@@ -349,6 +366,23 @@ testthat::describe("ddbh3_vertex_to_lon() works in different formats", {
     res_col <- dplyr::collect(res)
     expect_in("lon_vertex", colnames(res_col))
     expect_type(res_col$lon_vertex, "double")
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data_vertex)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Non-spatial input: always lazy, mode is ignored
+    expect_s3_class(ddbh3_vertex_to_lon(test_data_df, mode = "sf"), "tbl_duckdb_connection")
+    ## Spatial input
+    output_ddbs <- ddbh3_vertex_to_lon(test_data_sf, mode = "duckspatial")
+    output_sf   <- ddbh3_vertex_to_lon(test_data_sf, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_vertex_to_lon(test_data_ddbs, mode = "sf"), "sf")
   })
 
 })
@@ -392,7 +426,7 @@ testthat::describe("ddbh3_vertex_to_lon() arguments work", {
   ## ARGUMENT 3 - DATABASE ARGUMENTS
   testthat::it("database arguments work", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_vertex_to_lon(
       dplyr::collect(test_data_vertex),
@@ -433,7 +467,7 @@ testthat::describe("ddbh3_vertex_to_lon() arguments work", {
 describe("errors", {
 
   ## Get h3vertex strings
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckdb::dbWriteTable(conn_test, "test_data_tbl", dplyr::collect(test_data_vertex))
 
   ## Tests
@@ -548,7 +582,7 @@ testthat::describe("ddbh3_vertex_to_lat() works in different formats", {
   ## FORMAT 5 - TABLE IN DUCKDB
   testthat::it("returns the correct data for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Convert to sf
     test_data_sf <- test_data_vertex |>
       dplyr::collect() |>
@@ -565,6 +599,23 @@ testthat::describe("ddbh3_vertex_to_lat() works in different formats", {
     res_col <- dplyr::collect(res)
     expect_in("lat_vertex", colnames(res_col))
     expect_type(res_col$lat_vertex, "double")
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data_vertex)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Non-spatial input: always lazy, mode is ignored
+    expect_s3_class(ddbh3_vertex_to_lat(test_data_df, mode = "sf"), "tbl_duckdb_connection")
+    ## Spatial input
+    output_ddbs <- ddbh3_vertex_to_lat(test_data_sf, mode = "duckspatial")
+    output_sf   <- ddbh3_vertex_to_lat(test_data_sf, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_vertex_to_lat(test_data_ddbs, mode = "sf"), "sf")
   })
 
 })
@@ -608,7 +659,7 @@ testthat::describe("ddbh3_vertex_to_lat() arguments work", {
   ## ARGUMENT 3 - DATABASE ARGUMENTS
   testthat::it("database arguments work", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_vertex_to_lat(
       dplyr::collect(test_data_vertex),
@@ -649,7 +700,7 @@ testthat::describe("ddbh3_vertex_to_lat() arguments work", {
 describe("errors", {
 
   ## Get h3vertex strings
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckdb::dbWriteTable(conn_test, "test_data_tbl", dplyr::collect(test_data_vertex))
 
   ## Tests
@@ -764,7 +815,7 @@ testthat::describe("ddbh3_h3_to_vertexes() works in different formats", {
   ## FORMAT 5 - TABLE IN DUCKDB
   testthat::it("returns the correct data for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Convert to sf
     test_data_sf <- test_data |>
       dplyr::collect() |>
@@ -781,6 +832,23 @@ testthat::describe("ddbh3_h3_to_vertexes() works in different formats", {
     res_col <- dplyr::collect(res)
     expect_in("h3vertex", colnames(res_col))
     expect_type(res_col$h3vertex, "character")
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Non-spatial input: always lazy, mode is ignored
+    expect_s3_class(ddbh3_h3_to_vertexes(test_data_df, mode = "sf"), "tbl_duckdb_connection")
+    ## Spatial input
+    output_ddbs <- ddbh3_h3_to_vertexes(test_data_sf, mode = "duckspatial")
+    output_sf   <- ddbh3_h3_to_vertexes(test_data_sf, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_h3_to_vertexes(test_data_ddbs, mode = "sf"), "sf")
   })
 
 })
@@ -844,7 +912,7 @@ testthat::describe("ddbh3_h3_to_vertexes() arguments work", {
   ## ARGUMENT 4 - DATABASE ARGUMENTS
   testthat::it("database arguments work", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_h3_to_vertexes(
       dplyr::collect(test_data),
@@ -885,7 +953,7 @@ testthat::describe("ddbh3_h3_to_vertexes() arguments work", {
 describe("errors", {
 
   ## Get h3strings
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckdb::dbWriteTable(conn_test, "test_data_tbl", dplyr::collect(test_data))
 
   ## Tests
@@ -1057,7 +1125,7 @@ testthat::describe("ddbh3_vertex_to_spatial() works in different formats", {
   ## FORMAT 5 - TABLE IN DUCKDB
   testthat::it("returns the correct data for table", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Convert to sf
     test_data_sf <- test_data_vertex |>
       dplyr::collect() |>
@@ -1075,6 +1143,23 @@ testthat::describe("ddbh3_vertex_to_spatial() works in different formats", {
     ## Check type
     res_col <- dplyr::collect(res)
     expect_in("geometry", colnames(res_col))
+  })
+
+  ## OUTPUT MODES
+  testthat::it("returns different output formats (duckspatial_df, sf)", {
+    ## Same data in other formats
+    test_data_df   <- dplyr::collect(test_data_vertex)
+    test_data_sf   <- sf::st_as_sf(test_data_df, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+    test_data_ddbs <- duckspatial::as_duckspatial_df(test_data_sf)
+    ## Builds geometries, so the output is spatial for any input
+    output_ddbs <- ddbh3_vertex_to_spatial(test_data_df, mode = "duckspatial")
+    output_sf   <- ddbh3_vertex_to_spatial(test_data_df, mode = "sf")
+    expect_s3_class(output_ddbs, "duckspatial_df")
+    expect_s3_class(output_sf, "sf")
+    expect_equal(duckspatial::ddbs_collect(output_ddbs), output_sf, ignore_attr = "class")
+    expect_s3_class(ddbh3_vertex_to_spatial(test_data_vertex, mode = "sf"), "sf")
+    expect_s3_class(ddbh3_vertex_to_spatial(test_data_sf, mode = "sf"), "sf")
+    expect_s3_class(ddbh3_vertex_to_spatial(test_data_ddbs, mode = "sf"), "sf")
   })
 
 })
@@ -1122,7 +1207,7 @@ testthat::describe("ddbh3_vertex_to_spatial() arguments work", {
   ## ARGUMENT 2 - DATABASE ARGUMENTS
   testthat::it("database arguments work", {
     ## Create connection
-    conn_test <- ddbh3_create_conn()
+    conn_test <- reset_conn_alt()
     ## Apply operation with connection
     expect_message(ddbh3_vertex_to_spatial(
       dplyr::collect(test_data_vertex),
@@ -1159,7 +1244,7 @@ testthat::describe("ddbh3_vertex_to_spatial() arguments work", {
 describe("errors", {
 
   ## Get h3vertex strings
-  conn_test <- ddbh3_create_conn()
+  conn_test <- reset_conn_alt()
   duckdb::dbWriteTable(conn_test, "test_data_tbl", dplyr::collect(test_data_vertex))
 
   ## Tests
@@ -1195,6 +1280,91 @@ describe("errors", {
 
   it("requires name to be single character string", {
     expect_error(ddbh3_vertex_to_spatial(test_data_vertex, conn = conn_test, name = c('banana', 'banana')))
+  })
+
+})
+
+
+## Column names are quoted as identifiers ----------
+
+testthat::describe("vertex functions quote column names", {
+
+  testthat::it("ddbh3_vertex_to_spatial() works with a vertex column with spaces and quotes", {
+    vtx <- ddbh3_h3_to_vertex(test_data, new_column = "my \"vertex\"")
+    res <- ddbh3_vertex_to_spatial(vtx, h3vertex = "my \"vertex\"") |> dplyr::collect()
+    expect_equal(nrow(res), nrow(dplyr::collect(test_data)))
+  })
+
+  testthat::it("ddbh3_vertex_to_lat() works with a vertex column with spaces", {
+    vtx <- ddbh3_h3_to_vertex(test_data, new_column = "my vertex")
+    res <- ddbh3_vertex_to_lat(vtx, h3vertex = "my vertex", new_column = "v lat") |> dplyr::collect()
+    expect_type(res[["v lat"]], "double")
+  })
+
+})
+
+
+# Vectorized mode with vertexes ----------------------------------------------
+
+testthat::describe("vertex functions work in vectorized mode", {
+
+  vertexes <- vapply(0:2, function(i) ddbh3_h3_to_vertex("8928308280fffff", n = i), character(1))
+
+  testthat::it("ddbh3_vertex_to_lon() and ddbh3_vertex_to_lat() accept valid vertexes", {
+    expect_type(ddbh3_vertex_to_lon(vertexes), "double")
+    expect_type(ddbh3_vertex_to_lat(vertexes), "double")
+    expect_false(anyNA(ddbh3_vertex_to_lat(vertexes)))
+  })
+
+  testthat::it("ddbh3_vertex_to_lat() rejects invalid vertexes", {
+    expect_error(ddbh3_vertex_to_lat(c(vertexes, "zzz")), "invalid")
+  })
+
+})
+
+
+# Regressions (review, Nov 2026) ------------------------------------------------
+
+testthat::describe("ddbh3_vertex_to_spatial() with nested vertexes", {
+
+  testthat::it("writes MULTIPOINTs to a table with `name`", {
+    conn <- reset_conn_alt()
+    ddbh3_h3_to_vertexes(
+      data.frame(h3string = "8a1fb46622dffff"), nested = TRUE,
+      conn = conn, name = "vtx_in", quiet = TRUE
+    )
+    expect_true(ddbh3_vertex_to_spatial("vtx_in", conn = conn, name = "vtx_out", quiet = TRUE))
+    res <- DBI::dbGetQuery(conn, "SELECT ST_GeometryType(geometry)::VARCHAR AS t FROM vtx_out")
+    expect_equal(res$t, "MULTIPOINT")
+  })
+
+  testthat::it("works on sf inputs whatever the geometry column is called", {
+    sfg <- sf::st_as_sf(
+      data.frame(h3string = "8a1fb46622dffff", x = 0, y = 0),
+      coords = c("x", "y"), crs = 4326
+    )
+    sf::st_geometry(sfg) <- "geom"
+    res <- ddbh3_h3_to_vertexes(sfg, nested = TRUE) |>
+      ddbh3_vertex_to_spatial() |>
+      duckspatial::ddbs_collect()
+    expect_equal(nrow(res), 1)
+    expect_false("geom_1" %in% names(res))
+    expect_equal(as.character(sf::st_geometry_type(res)), "MULTIPOINT")
+  })
+
+})
+
+
+# Regressions (second review, Nov 2026) -------------------------------------------
+
+testthat::describe("vertex regressions (2)", {
+
+  testthat::it("ddbh3_h3_to_vertexes() works inside mutate()", {
+    res <- data.frame(h3string = "8928308280fffff") |>
+      ddbh3_get_resolution() |>
+      dplyr::mutate(v = ddbh3_h3_to_vertexes(h3string)) |>
+      dplyr::collect()
+    expect_equal(res$v[[1]], ddbh3_h3_to_vertexes("8928308280fffff")[[1]])
   })
 
 })
